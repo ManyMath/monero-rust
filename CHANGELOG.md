@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Restored Polyseed support using the official `polyseed` crate from
+  `monero-oxide/monero-wallet-util`, pinned to a Git revision. Sixteen-word
+  seeds can be generated and imported again. Encrypted Polyseeds are rejected
+  on import.
+
 ## 0.0.5 - 2026-11-19
 
 ### Added
