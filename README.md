@@ -45,6 +45,8 @@ does not claim exact behavioral or network-fingerprint equivalence with
 CryptoNight hashing (Cuprate), Epee serialization, and Polyseed
 (`monero-wallet-util`) use pinned upstream Git revisions because their
 crates.io releases are placeholders or lack needed fixes.
+`monero-oxide` and `monero-wallet` are pinned to a revision of the official
+`main` branch instead of their crates.io releases.
 
 ## Requirements
 

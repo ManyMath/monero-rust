@@ -9,6 +9,11 @@
   seeds can be generated and imported again. Encrypted Polyseeds are rejected
   on import.
 
+### Changed
+
+- Changed `monero-oxide` and `monero-wallet` from the published crates to a
+  pinned revision of the official `main` branch.
+
 ## 0.0.5 - 2026-11-19
 
 ### Added
