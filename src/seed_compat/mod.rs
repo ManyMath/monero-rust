@@ -15,6 +15,12 @@ use thiserror::Error;
 pub(crate) mod classic;
 use classic::{ClassicSeed, CLASSIC_SEED_LENGTH, CLASSIC_SEED_LENGTH_WITH_CHECKSUM};
 
+/// Polyseed carries 150 secret bits: 18 full bytes and the low 6 bits of a 19th.
+const POLYSEED_SECRET_BYTES: usize = 19;
+const POLYSEED_LAST_SECRET_BYTE_MASK: u8 = 0x3f;
+/// Feature bit marking a Polyseed whose entropy is encrypted with a password.
+const POLYSEED_ENCRYPTED_FEATURE: u8 = 1 << 4;
+
 /// Error when decoding a seed.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Error)]
 pub enum SeedError {
@@ -73,11 +79,22 @@ impl Seed {
     /// clock is unavailable, record an unknown birthday for a conservative scan.
     pub fn new_polyseed<R: RngCore + CryptoRng>(rng: &mut R) -> Seed {
         use polyseed::{Language, Polyseed};
-        Seed::Polyseed(Polyseed::new_with_birthday(
-            rng,
-            Language::English,
-            crate::wallet_state::current_time_secs().unwrap_or(0),
-        ))
+        // `Polyseed::new` reads `SystemTime` under the crate's `std` feature,
+        // which panics on wasm32-unknown-unknown, and records birthday 0 without
+        // it. Build the seed from parts so the birthday comes from our clock.
+        let mut entropy = Zeroizing::new([0u8; 32]);
+        rng.fill_bytes(entropy.as_mut());
+        entropy[POLYSEED_SECRET_BYTES..].fill(0);
+        entropy[POLYSEED_SECRET_BYTES - 1] &= POLYSEED_LAST_SECRET_BYTE_MASK;
+        Seed::Polyseed(
+            Polyseed::from(
+                Language::English,
+                0,
+                crate::wallet_state::current_time_secs().unwrap_or(0),
+                entropy,
+            )
+            .expect("masked entropy without feature bits is a valid Polyseed"),
+        )
     }
 
     /// Parse a seed from a String.
@@ -85,12 +102,14 @@ impl Seed {
         let word_count = words.split_whitespace().count();
         match word_count {
             16 => {
-                use polyseed::{Coin, Language as PolyseedLanguage, Polyseed};
-                let seed = Polyseed::from_string(PolyseedLanguage::English, words, Coin::Monero, 0)
+                use polyseed::{Language as PolyseedLanguage, Polyseed};
+                let seed = Polyseed::from_string(PolyseedLanguage::English, words)
                     .map_err(|_| SeedError::InvalidSeed)?;
                 // A classic seed-offset passphrase does not decrypt Polyseed.
                 // Never silently derive a different wallet from encrypted entropy.
-                if seed.is_encrypted() {
+                // The crate parses an encrypted seed without error, so check the
+                // feature bit here.
+                if seed.features() & POLYSEED_ENCRYPTED_FEATURE != 0 {
                     return Err(SeedError::EncryptedPolyseed);
                 }
                 Ok(Seed::Polyseed(seed))
@@ -111,9 +130,7 @@ impl Seed {
     pub fn to_string(&self) -> Zeroizing<String> {
         match self {
             Seed::Classic(seed) => seed.to_string(),
-            Seed::Polyseed(seed) => {
-                Zeroizing::new(seed.to_string(polyseed::Coin::Monero).to_string())
-            }
+            Seed::Polyseed(seed) => seed.to_string(),
         }
     }
 
@@ -129,7 +146,7 @@ impl Seed {
     pub fn key_bytes(&self) -> Zeroizing<[u8; 32]> {
         match self {
             Seed::Classic(seed) => seed.entropy(),
-            Seed::Polyseed(seed) => seed.key(polyseed::Coin::Monero),
+            Seed::Polyseed(seed) => seed.key(),
         }
     }
 
@@ -211,46 +228,25 @@ mod tests {
 
     #[test]
     fn encrypted_polyseed_is_rejected_before_wallet_derivation() {
-        use polyseed::{Coin, Language as PolyseedLanguage, Polyseed};
-        let mut entropy = [0; 32];
-        entropy[0] = 7;
-        let mut seed = Polyseed::from(
-            PolyseedLanguage::English,
-            0,
-            1_700_000_000,
-            Zeroizing::new(entropy),
-        )
-        .unwrap();
-        let words = seed.to_string(Coin::Monero);
-        let expected = crate::scanner::derive_address(&words, crate::Network::Mainnet, "").unwrap();
-        seed.crypt("password");
-        let encrypted = seed.to_string(Coin::Monero);
+        // The official crate cannot encrypt, so use fixed synthetic vectors: the
+        // second phrase is the first encrypted with the password "CakeWallet".
+        let words = "unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp";
+        let encrypted = "arm dutch crystal reduce elephant mix squeeze garlic slam brand tent seed rubber fame summer sample";
+        assert!(crate::scanner::derive_address(words, crate::Network::Mainnet, "").is_ok());
         assert_eq!(
-            Seed::from_string(encrypted.clone()).unwrap_err(),
+            Seed::from_string(Zeroizing::new(encrypted.into())).unwrap_err(),
             SeedError::EncryptedPolyseed
         );
-        for passphrase in ["", "password", "wrong"] {
-            assert!(crate::scanner::derive_address(
-                &encrypted,
-                crate::Network::Mainnet,
-                passphrase
-            )
-            .is_err());
+        for passphrase in ["", "CakeWallet", "wrong"] {
             assert!(
-                crate::scanner::derive_keys(&encrypted, crate::Network::Mainnet, passphrase)
+                crate::scanner::derive_address(encrypted, crate::Network::Mainnet, passphrase)
+                    .is_err()
+            );
+            assert!(
+                crate::scanner::derive_keys(encrypted, crate::Network::Mainnet, passphrase)
                     .is_err()
             );
         }
-        seed.crypt("password");
-        assert_eq!(
-            crate::scanner::derive_address(
-                &seed.to_string(Coin::Monero),
-                crate::Network::Mainnet,
-                ""
-            )
-            .unwrap(),
-            expected
-        );
     }
 
     #[test]
