@@ -40,8 +40,9 @@ lazy_static = "1"
 # This revision includes the nested-struct and byte-blob deserialization fixes
 # needed for wallet and RPC data. Those fixes are absent from crates.io 1.0.1.
 monero-epee-bin-serde = { git = "https://github.com/comit-network/monero-epee-bin-serde", rev = "fae7a23f8e57f19553c341c0878b4f0fa5a6994d" }
-monero-oxide = { version = "0.1.0", default-features = false, features = ["std"] }
-monero-wallet = { version = "0.2.0", default-features = false, features = ["std"] }
+# Official main, three commits past the published 0.1.0 and 0.2.0.
+monero-oxide = { git = "https://github.com/monero-oxide/monero-oxide", rev = "a6b46701fb9b331006d7f2f2278bf51f123b1447", default-features = false, features = ["std"] }
+monero-wallet = { git = "https://github.com/monero-oxide/monero-oxide", rev = "a6b46701fb9b331006d7f2f2278bf51f123b1447", default-features = false, features = ["std"] }
 
 # BIP39/BIP32
 bip39 = { version = "2", features = ["rand"] }
