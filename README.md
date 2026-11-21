@@ -17,7 +17,8 @@ does not claim exact behavioral or network-fingerprint equivalence with
   offset passphrases, in all wallet2 languages) and converts 12-word BIP39
   mnemonics using the Cake Wallet "Exodus style" derivation. Derives
   addresses and subaddresses, and restores view-only wallets from keys.
-  Polyseed (16-word) seeds are not supported and are rejected on import.
+  Generates and restores 16-word English Polyseeds with their birthday;
+  encrypted Polyseeds are rejected on import.
 - Daemon RPC: a JSON-RPC and binary Epee client over a pluggable connection
   trait, with an HTTP transport (including digest auth) on native targets.
   The built-in transport bounds response sizes and request time, and untrusted
@@ -44,6 +45,8 @@ does not claim exact behavioral or network-fingerprint equivalence with
 CryptoNight hashing (Cuprate) and Epee serialization use pinned upstream Git 
 revisions because their crates.io releases are placeholders or lack needed 
 fixes.
+Polyseed comes from a vendored crate in `monero-utils/polyseed`, a
+workspace member, because its crates.io release is also a placeholder.
 
 ## Requirements
 
