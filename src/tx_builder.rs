@@ -1062,7 +1062,8 @@ pub mod native {
     }
 
     fn spend_key_from_seed(seed: &Seed, passphrase: &str) -> Zeroizing<Scalar> {
-        // Apply the seed offset passphrase before deriving the spend key.
+        // Apply the seed offset passphrase and derive the spend key. For polyseed,
+        // this includes PBKDF2; the seed entropy alone is not the spend key.
         let entropy = seed.key_bytes_with_passphrase(passphrase);
         let mut spend_bytes = [0u8; 32];
         spend_bytes.copy_from_slice(&entropy[..]);
