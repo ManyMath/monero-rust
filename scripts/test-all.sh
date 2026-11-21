@@ -50,7 +50,7 @@ trap cleanup EXIT INT TERM
 cd "$ROOT"
 
 step "unit and integration tests (live tiers skip)"
-if ! cargo test --no-fail-fast; then
+if ! cargo test --workspace --no-fail-fast; then
     record_failure "default suite"
 fi
 
