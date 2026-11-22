@@ -184,6 +184,11 @@ impl Seed {
 mod tests {
     use super::*;
 
+    // The official crate cannot encrypt, so these are fixed synthetic vectors:
+    // the second phrase is the first encrypted with the password "CakeWallet".
+    const PLAIN_POLYSEED: &str = "unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp";
+    const ENCRYPTED_POLYSEED: &str = "arm dutch crystal reduce elephant mix squeeze garlic slam brand tent seed rubber fame summer sample";
+
     /// The ported seed handling must keep matching the captured wallet vectors.
     #[test]
     fn classic_seed_matches_vectors() {
@@ -228,10 +233,8 @@ mod tests {
 
     #[test]
     fn encrypted_polyseed_is_rejected_before_wallet_derivation() {
-        // The official crate cannot encrypt, so use fixed synthetic vectors: the
-        // second phrase is the first encrypted with the password "CakeWallet".
-        let words = "unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp";
-        let encrypted = "arm dutch crystal reduce elephant mix squeeze garlic slam brand tent seed rubber fame summer sample";
+        let words = PLAIN_POLYSEED;
+        let encrypted = ENCRYPTED_POLYSEED;
         assert!(crate::scanner::derive_address(words, crate::Network::Mainnet, "").is_ok());
         assert_eq!(
             Seed::from_string(Zeroizing::new(encrypted.into())).unwrap_err(),
@@ -264,5 +267,80 @@ mod tests {
             Seed::from_string(seed.to_string()).unwrap().birthday(),
             Some(birthday)
         );
+    }
+
+    // The tests below pin the behaviour of the pinned `polyseed` revision that
+    // the constants copied from it assume. If one fails after a bump, re-read
+    // upstream before touching the constant.
+
+    /// `from_string` rejects encrypted seeds itself only because upstream
+    /// parses them without error. Fails if upstream starts rejecting them.
+    #[test]
+    fn upstream_polyseed_still_parses_encrypted_seeds() {
+        use polyseed::{Language, Polyseed};
+        let parse =
+            |words: &str| Polyseed::from_string(Language::English, Zeroizing::new(words.into()));
+        let encrypted = parse(ENCRYPTED_POLYSEED).expect(
+            "upstream now rejects encrypted Polyseeds itself; the wrapper's own \
+             POLYSEED_ENCRYPTED_FEATURE check can be revisited",
+        );
+        assert_eq!(encrypted.features(), 16);
+        assert_eq!(encrypted.features(), POLYSEED_ENCRYPTED_FEATURE);
+        let plain = parse(PLAIN_POLYSEED).unwrap();
+        assert_eq!(plain.features() & POLYSEED_ENCRYPTED_FEATURE, 0);
+    }
+
+    /// `new_polyseed` masks random bytes down to the 150 secret bits and then
+    /// expects `Polyseed::from` to succeed. The mask must be neither wider than
+    /// upstream accepts (a panic) nor narrower (lost entropy).
+    #[test]
+    fn upstream_polyseed_entropy_mask_is_exact() {
+        use polyseed::{Language, Polyseed};
+        let from =
+            |entropy: [u8; 32]| Polyseed::from(Language::English, 0, 0, Zeroizing::new(entropy));
+
+        let mut all_secret_bits = [0u8; 32];
+        all_secret_bits[..POLYSEED_SECRET_BYTES].fill(0xff);
+        all_secret_bits[POLYSEED_SECRET_BYTES - 1] = POLYSEED_LAST_SECRET_BYTE_MASK;
+        assert_eq!(
+            (POLYSEED_SECRET_BYTES, POLYSEED_LAST_SECRET_BYTE_MASK),
+            (19, 0x3f)
+        );
+        let seed =
+            from(all_secret_bits).expect("upstream accepts fewer secret bits than the mask keeps");
+        // Every one of those bits is carried by the words, not dropped.
+        let reparsed = Polyseed::from_string(Language::English, seed.to_string()).unwrap();
+        assert_eq!(**reparsed.entropy(), all_secret_bits);
+
+        for (byte, bit) in [(18, 0x40), (18, 0x80), (19, 0x01), (31, 0x80)] {
+            let mut entropy = all_secret_bits;
+            entropy[byte] |= bit;
+            assert!(
+                from(entropy).is_err(),
+                "upstream accepts entropy bit {bit:#04x} of byte {byte}, outside the mask"
+            );
+        }
+    }
+
+    /// `new_polyseed` passes the host clock, or 0 when there is none, to
+    /// `Polyseed::from` with no features. The birthday must come back rounded
+    /// down by less than one Polyseed time step, and 0 must mean the earliest
+    /// birthday rather than an error.
+    #[test]
+    fn upstream_polyseed_from_keeps_the_birthday_within_one_step() {
+        use polyseed::{Language, Polyseed};
+        const POLYSEED_EPOCH: u64 = 1_635_768_000;
+        const POLYSEED_TIME_STEP: u64 = 2_629_746;
+        let from =
+            |birthday| Polyseed::from(Language::English, 0, birthday, Zeroizing::new([0; 32]));
+        for birthday in [POLYSEED_EPOCH, 1_700_000_000, 1_795_000_000, 2_000_000_000] {
+            let seed = from(birthday).unwrap();
+            assert_eq!(seed.features(), 0);
+            assert!(seed.birthday() <= birthday);
+            assert!(birthday - seed.birthday() < POLYSEED_TIME_STEP);
+            let reparsed = Polyseed::from_string(Language::English, seed.to_string()).unwrap();
+            assert_eq!(reparsed.birthday(), seed.birthday());
+        }
+        assert_eq!(from(0).unwrap().birthday(), POLYSEED_EPOCH);
     }
 }
