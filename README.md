@@ -17,8 +17,10 @@ does not claim exact behavioral or network-fingerprint equivalence with
   offset passphrases, in all wallet2 languages) and converts 12-word BIP39
   mnemonics using the Cake Wallet "Exodus style" derivation. Derives
   addresses and subaddresses, and restores view-only wallets from keys.
-  Generates and restores 16-word English Polyseeds with their birthday;
-  encrypted Polyseeds are rejected on import.
+  Generates 16-word English Polyseeds and restores Polyseeds, with their
+  birthday, in any of the ten Polyseed languages. Encrypted Polyseeds, and
+  phrases that are a different valid seed in two languages, are rejected on
+  import.
 - Daemon RPC: a JSON-RPC and binary Epee client over a pluggable connection
   trait, with an HTTP transport (including digest auth) on native targets.
   The built-in transport bounds response sizes and request time, and untrusted

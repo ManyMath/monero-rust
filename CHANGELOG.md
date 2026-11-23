@@ -8,6 +8,11 @@
   `monero-oxide/monero-wallet-util`, pinned to a Git revision. Sixteen-word
   seeds can be generated and imported again. Encrypted Polyseeds are rejected
   on import.
+- Polyseeds can be imported in any of the ten Polyseed languages, typed in
+  NFC or NFKD, and are written back in the language they were imported in.
+  Generation stays English. A phrase that is a different valid seed in two
+  languages is rejected with `SeedError::AmbiguousPolyseedLanguage`. This
+  adds `unicode-normalization` as a direct dependency.
 
 ### Changed
 
