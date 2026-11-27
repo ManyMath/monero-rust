@@ -508,6 +508,14 @@ pub struct WalletState {
     rpc_client_key: RpcClientKey,
 }
 
+// The state is plain data plus the ring persister. Keep it `Send + Sync` on
+// every target, wasm32 included, so applications can hold it in an actor or
+// behind a lock.
+const _: fn() = || {
+    fn assert_send_sync<T: Send + Sync>() {}
+    assert_send_sync::<WalletState>();
+};
+
 impl WalletState {
     pub fn new() -> Self {
         WalletState {

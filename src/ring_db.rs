@@ -27,23 +27,14 @@ use serde::{Deserialize, Serialize};
 use crate::tx_builder::native::DecoySelection;
 
 /// Durable storage for the ring database; see the module documentation.
-#[cfg(not(target_arch = "wasm32"))]
-#[async_trait]
+///
+/// A persister is `Send + Sync` on every target so that `WalletState`, which
+/// owns one, stays movable between tasks and actors. On wasm32 only the
+/// futures are exempt, since browser storage calls are not `Send`; a persister
+/// that keeps a JavaScript handle there must wrap it itself.
+#[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+#[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
 pub trait RingPersister: Send + Sync {
-    /// Store `rings`, the whole database, and return once it is durable.
-    async fn persist(&mut self, rings: &RingDatabase) -> Result<(), String>;
-
-    /// Whether `persist` writes to storage that a stored ring database is
-    /// loaded from. Only [`RingsNotPersisted`] says no.
-    fn writes_storage(&self) -> bool {
-        true
-    }
-}
-
-/// Durable storage for the ring database; see the module documentation.
-#[cfg(target_arch = "wasm32")]
-#[async_trait(?Send)]
-pub trait RingPersister {
     /// Store `rings`, the whole database, and return once it is durable.
     async fn persist(&mut self, rings: &RingDatabase) -> Result<(), String>;
 
