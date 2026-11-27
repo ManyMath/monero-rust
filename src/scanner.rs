@@ -517,10 +517,10 @@ pub fn resolve_seed_bip39(
         let legacy =
             crate::bip39_conv::bip39_to_legacy_mnemonic(mnemonic, passphrase, account_index)?;
         Seed::from_string(Zeroizing::new(legacy))
-            .map_err(|e| format!("Failed to parse derived legacy seed: {:?}", e))
+            .map_err(|e| format!("Failed to parse derived legacy seed: {}", e))
     } else {
         Seed::from_string(Zeroizing::new(mnemonic.to_string()))
-            .map_err(|e| format!("Failed to parse seed: {:?}", e))
+            .map_err(|e| format!("Failed to parse seed: {}", e))
     }
 }
 pub fn resolve_seed(mnemonic: &str) -> Result<Seed, String> {
@@ -629,7 +629,7 @@ pub fn validate_seed(mnemonic: &str) -> Result<(), String> {
 
     Seed::from_string(Zeroizing::new(mnemonic.to_string()))
         .map(|_| ())
-        .map_err(|e| format!("Invalid seed phrase: {:?}", e))
+        .map_err(|e| format!("Invalid seed phrase: {}", e))
 }
 
 fn address_from_seed(seed: &Seed, network: Network, passphrase: &str) -> MoneroAddress {
