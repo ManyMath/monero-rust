@@ -3110,7 +3110,8 @@ mod tests {
         )
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn block_ids_are_fetched_from_the_checkpoint_below_the_restore_height_like_wallet2() {
         let node = HashNode::new(50_100, true);
         let rpc = Rpc::new_with_connection(node.clone());
@@ -3157,7 +3158,8 @@ mod tests {
         assert_eq!(node.requests().len(), 3);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_node_without_the_checkpoint_is_asked_for_block_ids_from_genesis() {
         let node = HashNode::new(1_200, false);
         let rpc = Rpc::new_with_connection(node.clone());
@@ -3168,7 +3170,8 @@ mod tests {
         assert_eq!(chain_heights(&state), (Some(0), Some(1_099), 1_100));
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_restore_height_past_the_chain_is_reached_by_block_ids_alone() {
         let node = HashNode::new(31, false);
         let rpc = Rpc::new_with_connection(node.clone());
@@ -3186,7 +3189,8 @@ mod tests {
         assert_eq!(node.requests()[2][0], Some(30));
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_chain_recorded_from_its_restore_height_gets_the_ids_below_it() {
         let node = HashNode::new(1_200, false);
         let rpc = Rpc::new_with_connection(node.clone());
@@ -3204,7 +3208,8 @@ mod tests {
         assert_eq!(state.current_height, 650);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn blocks_are_not_asked_for_before_the_block_ids_below_the_restore_height() {
         let node = HashNode::new(100, false);
         let rpc = Rpc::new_with_connection(node.clone());
@@ -3217,7 +3222,8 @@ mod tests {
         assert!(node.requests().is_empty());
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn block_ids_from_a_block_the_request_did_not_name_are_refused() {
         #[derive(Clone, Debug)]
         struct Shifted(HashNode);

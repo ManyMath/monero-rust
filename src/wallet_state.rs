@@ -2832,7 +2832,8 @@ mod tests {
         }
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn ring_database_is_handed_to_the_persister_only_when_it_changed() {
         let stored = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let mut state = WalletState::new();
@@ -2887,7 +2888,8 @@ mod tests {
         assert!(!reloaded.has_unsaved_rings());
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_state_loaded_without_its_ring_database_stores_no_rings() {
         let stored = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let mut state = WalletState::new();

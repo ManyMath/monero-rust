@@ -2697,7 +2697,8 @@ struct GetBlocksFastFullResponse {
 mod tests {
     use super::*;
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn decoy_outputs_use_wallet2s_binary_rpc_without_txids() {
         use std::sync::{Arc, Mutex};
 
@@ -2799,7 +2800,8 @@ mod tests {
         }
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_long_lived_connection_follows_a_fork() {
         use std::sync::atomic::Ordering;
         let node = ForkingNode::default();
@@ -2857,7 +2859,8 @@ mod tests {
         client[..64].to_string()
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn every_request_of_a_wallet_is_signed_with_its_key() {
         let recorder = Recorder::default();
         let rpc = Rpc::new_with_connection(recorder.clone());
@@ -2897,7 +2900,8 @@ mod tests {
         );
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_wallets_answers_are_not_another_wallets() {
         #[derive(Clone, Debug, Default)]
         struct Node(std::sync::Arc<std::sync::Mutex<Vec<String>>>);
@@ -2940,7 +2944,8 @@ mod tests {
         assert_eq!(url_rpc("http://127.0.0.1:1").unwrap().client_key(), &a);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn json_requests_are_written_like_wallet2s() {
         let recorder = Recorder::default();
         let rpc = Rpc::new_with_connection(recorder.clone());
@@ -2996,7 +3001,8 @@ mod tests {
         );
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn pool_ids_are_read_from_monerods_blob_string() {
         #[derive(Clone, Debug)]
         struct Node(Vec<u8>);
@@ -3051,7 +3057,8 @@ mod tests {
             .is_err());
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_pruned_pool_request_is_held_to_the_pruned_pool_limit() {
         #[derive(Clone, Debug, Default)]
         struct Limits(std::sync::Arc<std::sync::Mutex<Vec<usize>>>);
@@ -3105,7 +3112,8 @@ mod tests {
         );
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn decoy_outputs_use_wallet2s_thousand_output_chunks() {
         use std::sync::{Arc, Mutex};
 
@@ -3150,7 +3158,8 @@ mod tests {
         assert_eq!(*chunks.lock().unwrap(), vec![1000, 1]);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn decoy_distribution_uses_wallet2s_compressed_binary_rpc() {
         use std::sync::{Arc, Mutex};
 
@@ -3200,8 +3209,8 @@ mod tests {
         assert_eq!(hex::encode(&calls[0].1), hex::encode(expected));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn binary_rpc_rejects_truncation_and_recursive_unknown_fields() {
         #[derive(Clone, Debug)]
         struct Connection;
@@ -3235,7 +3244,8 @@ mod tests {
             .is_err());
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn replies_larger_than_the_call_allows_are_refused() {
         #[derive(Clone, Debug)]
         struct Connection(usize);
@@ -3441,7 +3451,8 @@ mod tests {
         assert_eq!(prefix_timelock(&data).unwrap(), Timelock::Time(500_000_000));
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn fee_priority_selects_the_daemons_wallet2_tier() {
         #[derive(Clone, Debug)]
         struct Connection;
@@ -3602,7 +3613,8 @@ mod tests {
         assert_eq!(parse_txpool_backlog(&body).unwrap().len(), 1);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn automatic_fee_matches_wallet2_backlog_and_block_fullness_rules() {
         #[derive(Clone, Debug)]
         struct Connection {
@@ -3717,7 +3729,8 @@ mod tests {
         assert!(!state.wallet_height_is_current(502, None), "no clock");
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn a_fee_estimate_for_a_stale_wallet_height_follows_the_node() {
         use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -3821,7 +3834,8 @@ mod tests {
         assert_eq!(DEFAULT_MAX_FEE_PER_BYTE, 240_000_000);
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn checked_fee_bounds_the_quantization_mask() {
         #[derive(Clone, Debug)]
         struct Connection(u64);
@@ -3871,7 +3885,8 @@ mod tests {
         }
     }
 
-    #[tokio::test]
+    #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+    #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
     async fn automatic_fee_checks_blocks_at_the_wallet_height() {
         #[derive(Clone, Debug)]
         struct Connection;

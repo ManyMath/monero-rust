@@ -3776,7 +3776,8 @@ pub mod native {
             );
         }
 
-        #[tokio::test]
+        #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+        #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
         async fn fee_estimate_uses_the_selected_priority() {
             #[derive(Clone, Debug)]
             struct Connection;
@@ -3823,7 +3824,8 @@ pub mod native {
             assert_eq!(estimate.mask, 10_000);
         }
 
-        #[tokio::test]
+        #[cfg_attr(not(target_arch = "wasm32"), tokio::test)]
+        #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
         async fn a_send_short_of_wallet2s_fee_estimate_asks_for_no_decoys() {
             use std::sync::{Arc, Mutex};
 
