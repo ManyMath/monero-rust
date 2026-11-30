@@ -2703,7 +2703,8 @@ mod tests {
 
         #[derive(Clone, Debug)]
         struct Connection(Arc<Mutex<Vec<(String, Vec<u8>)>>>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 self.0.lock().unwrap().push((route.to_string(), body));
@@ -2764,7 +2765,8 @@ mod tests {
 
     #[derive(Clone, Debug, Default)]
     struct Recorder(std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<u8>)>>>);
-    #[async_trait]
+    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
     impl RpcConnection for Recorder {
         async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
             self.0.lock().unwrap().push((route.to_string(), body));
@@ -2777,7 +2779,8 @@ mod tests {
         version: std::sync::Arc<std::sync::atomic::AtomicUsize>,
         calls: std::sync::Arc<std::sync::atomic::AtomicUsize>,
     }
-    #[async_trait]
+    #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+    #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
     impl RpcConnection for ForkingNode {
         async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
             use std::sync::atomic::Ordering;
@@ -2898,7 +2901,8 @@ mod tests {
     async fn a_wallets_answers_are_not_another_wallets() {
         #[derive(Clone, Debug, Default)]
         struct Node(std::sync::Arc<std::sync::Mutex<Vec<String>>>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Node {
             async fn post(&self, _route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 let request: Value = serde_json::from_slice(&body).unwrap();
@@ -2996,7 +3000,8 @@ mod tests {
     async fn pool_ids_are_read_from_monerods_blob_string() {
         #[derive(Clone, Debug)]
         struct Node(Vec<u8>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Node {
             async fn post(&self, route: &str, _: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "get_transaction_pool_hashes.bin");
@@ -3050,7 +3055,8 @@ mod tests {
     async fn a_pruned_pool_request_is_held_to_the_pruned_pool_limit() {
         #[derive(Clone, Debug, Default)]
         struct Limits(std::sync::Arc<std::sync::Mutex<Vec<usize>>>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Limits {
             async fn post(&self, _: &str, _: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 unreachable!("Rpc calls post_limited")
@@ -3105,7 +3111,8 @@ mod tests {
 
         #[derive(Clone, Debug)]
         struct Connection(Arc<Mutex<Vec<usize>>>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "get_outs.bin");
@@ -3149,7 +3156,8 @@ mod tests {
 
         #[derive(Clone, Debug)]
         struct Connection(Arc<Mutex<Vec<(String, Vec<u8>)>>>);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 self.0.lock().unwrap().push((route.to_string(), body));
@@ -3197,7 +3205,8 @@ mod tests {
     async fn binary_rpc_rejects_truncation_and_recursive_unknown_fields() {
         #[derive(Clone, Debug)]
         struct Connection;
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, _: &str, _: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 unreachable!("response parsing requires no network")
@@ -3230,7 +3239,8 @@ mod tests {
     async fn replies_larger_than_the_call_allows_are_refused() {
         #[derive(Clone, Debug)]
         struct Connection(usize);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, _: &str, _: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 let mut reply = b"{\"height\":7".to_vec();
@@ -3435,7 +3445,8 @@ mod tests {
     async fn fee_priority_selects_the_daemons_wallet2_tier() {
         #[derive(Clone, Debug)]
         struct Connection;
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "json_rpc");
@@ -3598,7 +3609,8 @@ mod tests {
             backlog_weight: u64,
             block_weight: u64,
         }
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "json_rpc");
@@ -3714,7 +3726,8 @@ mod tests {
             height: Arc<AtomicU64>,
             calls: Arc<Mutex<Vec<String>>>,
         }
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "json_rpc");
@@ -3812,7 +3825,8 @@ mod tests {
     async fn checked_fee_bounds_the_quantization_mask() {
         #[derive(Clone, Debug)]
         struct Connection(u64);
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, _: &str, _: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 Ok(serde_json::to_vec(&json!({ "result": {
@@ -3861,7 +3875,8 @@ mod tests {
     async fn automatic_fee_checks_blocks_at_the_wallet_height() {
         #[derive(Clone, Debug)]
         struct Connection;
-        #[async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
         impl RpcConnection for Connection {
             async fn post(&self, route: &str, body: Vec<u8>) -> Result<Vec<u8>, RpcError> {
                 assert_eq!(route, "json_rpc");

@@ -3052,7 +3052,8 @@ mod tests {
         }
     }
 
-    #[async_trait::async_trait]
+    #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+    #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
     impl RpcConnection for HashNode {
         async fn post(
             &self,
@@ -3220,7 +3221,8 @@ mod tests {
     async fn block_ids_from_a_block_the_request_did_not_name_are_refused() {
         #[derive(Clone, Debug)]
         struct Shifted(HashNode);
-        #[async_trait::async_trait]
+        #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+        #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
         impl RpcConnection for Shifted {
             async fn post(
                 &self,

@@ -3780,7 +3780,8 @@ pub mod native {
         async fn fee_estimate_uses_the_selected_priority() {
             #[derive(Clone, Debug)]
             struct Connection;
-            #[async_trait::async_trait]
+            #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+            #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
             impl RpcConnection for Connection {
                 async fn post(
                     &self,
@@ -3828,7 +3829,8 @@ pub mod native {
 
             #[derive(Clone, Debug, Default)]
             struct Connection(Arc<Mutex<Vec<String>>>);
-            #[async_trait::async_trait]
+            #[cfg_attr(not(target_arch = "wasm32"), async_trait::async_trait)]
+            #[cfg_attr(target_arch = "wasm32", async_trait::async_trait(?Send))]
             impl RpcConnection for Connection {
                 async fn post(
                     &self,
