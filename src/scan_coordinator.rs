@@ -467,6 +467,10 @@ mod tests {
     use super::*;
     use crate::wallet_state::MAX_REORG_DEPTH;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     fn id(label: &str) -> BlockId {
         let mut id = [0u8; 32];
         id[..label.len()].copy_from_slice(label.as_bytes());

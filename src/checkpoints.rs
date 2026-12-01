@@ -128,6 +128,10 @@ fn decode(hex: &str) -> [u8; 32] {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn the_base_is_wallet2s_nearest_checkpoint_below_the_stop_height() {
         assert_eq!(fetch_base(Network::Mainnet, 999), (0, None));

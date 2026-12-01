@@ -1973,6 +1973,10 @@ mod wasm_tests {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn key_images_text_is_written_the_way_wallet2_prints_key_images() {
         assert_eq!(wallet2_key_images_text(&[]), "");

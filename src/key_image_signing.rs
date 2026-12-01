@@ -493,6 +493,10 @@ fn import_account_keys(
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     fn generate_key_image(secret: &Zeroizing<Scalar>) -> EdwardsPoint {
         let public = &**secret * ED25519_BASEPOINT_TABLE;
         hash_to_point(public) * **secret

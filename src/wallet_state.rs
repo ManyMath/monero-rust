@@ -2102,6 +2102,10 @@ pub fn is_spendable_at(output: &WalletOutput, height: u64, now_secs: Option<u64>
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     fn make_output(amount: u64, height: u64, key_image: &str) -> WalletOutput {
         WalletOutput {
             tx_hash: format!("tx_{}", key_image),

@@ -878,6 +878,10 @@ pub fn parse_decrypted_keys(
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn keys_epee_rejects_truncation_and_recursive_unknown_fields() {
         let valid = hex::decode("0111010101010201010401780c040179052a00000000000000").unwrap();

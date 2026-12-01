@@ -774,6 +774,10 @@ mod tests {
     use monero_wallet::io::VarInt;
     use rand::SeedableRng;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     const INPUT_AMOUNT: u64 = 2_000_000_000;
 
     struct Wallet {

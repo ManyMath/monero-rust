@@ -122,6 +122,10 @@ mod tests {
     use super::*;
     use serde::{Deserialize, Serialize};
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[derive(Debug, Deserialize, Serialize, PartialEq)]
     struct Nested {
         number: u64,

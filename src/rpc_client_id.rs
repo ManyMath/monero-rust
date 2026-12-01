@@ -162,6 +162,10 @@ pub(crate) mod tests {
     use super::*;
     use curve25519_dalek::edwards::CompressedEdwardsY;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     pub(crate) fn verify(client: &str) -> Option<u64> {
         if client.len() != 208 {
             return None;

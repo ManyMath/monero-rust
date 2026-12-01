@@ -74,6 +74,10 @@ pub fn classify_broadcast_error(error: &str) -> (bool, bool) {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn checked_amount_sum_refuses_a_wrap() {
         assert_eq!(checked_amount_sum([1u64, 2, 3]), Some(6));

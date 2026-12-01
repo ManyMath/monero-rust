@@ -198,6 +198,10 @@ pub fn fee_for_weight(fee_rate: FeeRate, weight: usize) -> Result<u64, String> {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn varint_len_counts_seven_bits_per_byte() {
         assert_eq!(varint_len(0), 1);

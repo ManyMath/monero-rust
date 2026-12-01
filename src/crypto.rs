@@ -23,6 +23,10 @@ pub fn generate_key_image(secret: &Zeroizing<Scalar>) -> EdwardsPoint {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn key_image_is_deterministic() {
         let secret = Zeroizing::new(Scalar::from(7u64));

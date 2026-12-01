@@ -265,6 +265,10 @@ impl Seed {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     // The official crate cannot encrypt, so these are fixed synthetic vectors:
     // the second phrase is the first encrypted with the password "CakeWallet".
     const PLAIN_POLYSEED: &str = "unaware yard donate shallow slot sing oil oxygen loyal bench near hill surround forum execute lamp";

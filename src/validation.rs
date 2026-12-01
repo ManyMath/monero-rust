@@ -34,6 +34,10 @@ pub fn validate_node_url(url: &str) -> Result<(), ValidationError> {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn accepts_supported_networks_case_insensitively() {
         assert!(validate_network("mainnet").is_ok());

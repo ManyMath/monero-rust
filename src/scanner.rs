@@ -2975,6 +2975,10 @@ pub async fn scan_mempool_with_view<R: RpcConnection>(
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn raw_transaction_inputs_are_read_with_their_rings() {
         let mut blob = vec![2, 0, 2];

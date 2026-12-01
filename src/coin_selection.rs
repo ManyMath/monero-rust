@@ -714,6 +714,10 @@ mod tests {
     use super::*;
     use rand::SeedableRng;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     fn make_output(amount: u64, tx_hash: &str) -> WalletOutput {
         WalletOutput {
             tx_hash: tx_hash.to_string(),

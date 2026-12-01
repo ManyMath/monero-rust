@@ -345,6 +345,10 @@ fn parse_sequence_total(uri: &str) -> Option<usize> {
 mod tests {
     use super::*;
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn test_encoder_decoder_roundtrip() {
         let data = b"Hello, this is test data for UR encoding roundtrip verification!";

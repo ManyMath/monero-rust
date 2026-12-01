@@ -41,6 +41,10 @@ mod tests {
     use super::*;
     use curve25519_dalek::{constants::ED25519_BASEPOINT_POINT, Scalar};
 
+    // wasm-bindgen-test-runner runs only wasm_bindgen_test functions.
+    #[cfg(target_arch = "wasm32")]
+    use wasm_bindgen_test::wasm_bindgen_test as test;
+
     #[test]
     fn wallet2_requests_seventy_five_candidates_for_a_sixteen_member_ring() {
         assert_eq!(requested_outputs_count(16), 75);
