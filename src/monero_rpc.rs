@@ -3412,10 +3412,8 @@ mod tests {
             response: String,
             is_binary: bool,
         }
-        let vectors_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/vectors/honked_bagpipe_rpc.json");
         let calls: Vec<RpcCall> =
-            serde_json::from_str(&std::fs::read_to_string(vectors_path).unwrap()).unwrap();
+            serde_json::from_str(include_str!("../tests/vectors/honked_bagpipe_rpc.json")).unwrap();
         let call = calls
             .iter()
             .find(|call| call.route == "get_o_indexes.bin")
