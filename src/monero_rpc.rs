@@ -2937,6 +2937,7 @@ mod tests {
         assert_eq!(node.0.lock().unwrap().len(), 2);
     }
 
+    // Native only: url_rpc and client_key_for_url build the reqwest-backed HttpRpc.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn url_functions_keep_one_key_per_daemon() {
@@ -3280,6 +3281,7 @@ mod tests {
         assert_eq!(transactions_limit(usize::MAX), MAX_RESPONSE_BYTES);
     }
 
+    // Native only: a thread serving a local TCP socket.
     #[cfg(not(target_arch = "wasm32"))]
     fn serve_and_record_headers(
         replies: Vec<&'static [u8]>,
@@ -3325,6 +3327,7 @@ mod tests {
         (port, handle)
     }
 
+    // Native only: HttpRpc talking to a local TCP socket served by a thread.
     #[cfg(not(target_arch = "wasm32"))]
     #[tokio::test]
     async fn requests_carry_wallet2s_headers_in_wallet2s_order() {
@@ -3359,6 +3362,7 @@ mod tests {
         );
     }
 
+    // Native only: HttpTimeouts belongs to the reqwest-backed HttpRpc.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn call_deadline_grows_with_the_reply_allowance() {
