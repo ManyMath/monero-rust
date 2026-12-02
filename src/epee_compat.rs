@@ -2219,8 +2219,16 @@ mod tests {
     // Archive counts are untrusted even when the file is authenticated: the online
     // wallet has the view key and can create these files. Large counts with no
     // records must return parse errors without reserving the declared capacity.
+    //
+    // Ignored on wasm32: a count of u64::MAX does not fit its 32-bit usize, so
+    // the parser refuses it as "exceeds usize" before it reads a record, and
+    // these tests expect the error of reading record #0.
 
     #[test]
+    #[cfg_attr(
+        target_arch = "wasm32",
+        ignore = "u64::MAX exceeds the 32-bit usize and is refused before a record is read"
+    )]
     fn output_export_record_count_does_not_drive_the_allocation() {
         let view_secret_key = [7u8; 32];
         let mut archive_body = Vec::new();
@@ -2241,6 +2249,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        target_arch = "wasm32",
+        ignore = "u64::MAX exceeds the 32-bit usize and is refused before a record is read"
+    )]
     fn unsigned_txset_transaction_count_does_not_drive_the_allocation() {
         let view_secret_key = [7u8; 32];
         let mut archive = Vec::new();
@@ -2260,6 +2272,10 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(
+        target_arch = "wasm32",
+        ignore = "u64::MAX exceeds the 32-bit usize and is refused before a record is read"
+    )]
     fn signed_txset_key_image_count_does_not_drive_the_allocation() {
         let view_secret_key = [7u8; 32];
         let mut archive = Vec::new();
