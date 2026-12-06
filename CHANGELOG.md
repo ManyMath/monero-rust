@@ -18,6 +18,11 @@
 
 - Changed `monero-oxide` and `monero-wallet` from the published crates to a
   pinned revision of the official `main` branch.
+- `RingPersister` is `Send + Sync` on every target, so `WalletState` is too,
+  including on wasm32. Only the persister's futures stay non-`Send` there.
+- `resolve_seed` and `resolve_seed_bip39` report seed errors with their
+  messages instead of the error's variant name.
+- The unit tests run on wasm32 as well as natively.
 
 ## 0.0.5 - 2026-11-19
 
