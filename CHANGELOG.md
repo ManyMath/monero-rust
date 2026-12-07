@@ -5,7 +5,7 @@
 ### Added
 
 - Restored Polyseed support using the official `polyseed` crate from
-  `monero-oxide/monero-wallet-util`, pinned to a Git revision. Sixteen-word
+  `monero-oxide/monero-wallet-util`, published as `polyseed-mirror`. Sixteen-word
   seeds can be generated and imported again. Encrypted Polyseeds are rejected
   on import.
 - Polyseeds can be imported in any of the ten Polyseed languages, typed in
@@ -16,13 +16,14 @@
 
 ### Changed
 
-- Changed `monero-oxide` and `monero-wallet` from the published crates to a
-  pinned revision of the official `main` branch.
 - `RingPersister` is `Send + Sync` on every target, so `WalletState` is too,
   including on wasm32. Only the persister's futures stay non-`Send` there.
 - `resolve_seed` and `resolve_seed_bip39` report seed errors with their
   messages instead of the error's variant name.
 - The unit tests run on wasm32 as well as natively.
+- CryptoNight and Epee come from `cuprate-cryptonight-mirror` and
+  `monero-epee-bin-serde-mirror` on crates.io, which publish the upstream
+  revisions the Git dependencies pinned. No dependency comes from Git.
 
 ## 0.0.5 - 2026-11-19
 

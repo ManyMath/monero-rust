@@ -45,10 +45,10 @@ does not claim exact behavioral or network-fingerprint equivalence with
   `xmr-txsigned`, `xmr-keyimage`, `xmr-output`).
 
 CryptoNight hashing (Cuprate), Epee serialization, and Polyseed
-(`monero-wallet-util`) use pinned upstream Git revisions because their
-crates.io releases are placeholders or lack needed fixes.
-`monero-oxide` and `monero-wallet` are pinned to a revision of the official
-`main` branch instead of their crates.io releases.
+(`monero-wallet-util`) come from `cuprate-cryptonight-mirror`,
+`monero-epee-bin-serde-mirror` and `polyseed-mirror`, which publish upstream
+sources unchanged because the upstream crates.io releases are placeholders
+or lack needed fixes.
 
 ## Requirements
 

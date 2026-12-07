@@ -30,22 +30,20 @@ chacha20 = "0.9"
 cipher = "0.4"
 argon2 = "0.5"
 serde_bytes = "0.11"
-# Use the Cuprate revision previously vendored here; the crates.io package
-# is a placeholder.
-cuprate-cryptonight = { git = "https://github.com/Cuprate/cuprate", rev = "b6a0302c8189187c7b85059c81086858bd4e4352" }
-# Polyseed is unpublished: the crates.io package is an empty placeholder.
-polyseed = { git = "https://github.com/monero-oxide/monero-wallet-util", rev = "011f90d73f79bd96cc29f524e3a55d2cf9a5d7b1", default-features = false }
+# cuprate-cryptonight and polyseed are placeholders on crates.io. The mirrors
+# publish Cuprate b6a0302c and monero-wallet-util 011f90d7.
+cuprate-cryptonight = { package = "cuprate-cryptonight-mirror", version = "0.1.0" }
+polyseed = { package = "polyseed-mirror", version = "0.1.0", default-features = false }
 # The polyseed crate matches words against NFKD wordlists without normalising
 # its input. Already in the tree through bip39.
 unicode-normalization = { version = "0.1", default-features = false }
 crc = "3"
 lazy_static = "1" 
-# This revision includes the nested-struct and byte-blob deserialization fixes
-# needed for wallet and RPC data. Those fixes are absent from crates.io 1.0.1.
-monero-epee-bin-serde = { git = "https://github.com/comit-network/monero-epee-bin-serde", rev = "fae7a23f8e57f19553c341c0878b4f0fa5a6994d" }
-# Official main, three commits past the published 0.1.0 and 0.2.0.
-monero-oxide = { git = "https://github.com/monero-oxide/monero-oxide", rev = "a6b46701fb9b331006d7f2f2278bf51f123b1447", default-features = false, features = ["std"] }
-monero-wallet = { git = "https://github.com/monero-oxide/monero-oxide", rev = "a6b46701fb9b331006d7f2f2278bf51f123b1447", default-features = false, features = ["std"] }
+# The mirror publishes upstream fae7a23f, which has the nested-struct and
+# byte-blob deserialization fixes that crates.io 1.0.1 lacks.
+monero-epee-bin-serde = { package = "monero-epee-bin-serde-mirror", version = "1.0.1" }
+monero-oxide = { version = "0.1.0", default-features = false, features = ["std"] }
+monero-wallet = { version = "0.2.0", default-features = false, features = ["std"] }
 
 # BIP39/BIP32
 bip39 = { version = "2", features = ["rand"] }
