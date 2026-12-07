@@ -1,31 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.0.4 - Unreleased
 
-### Added
-
-- Restored Polyseed support using the official `polyseed` crate from
-  `monero-oxide/monero-wallet-util`, published as `polyseed-mirror`. Sixteen-word
-  seeds can be generated and imported again. Encrypted Polyseeds are rejected
-  on import.
-- Polyseeds can be imported in any of the ten Polyseed languages, typed in
-  NFC or NFKD, and are written back in the language they were imported in.
-  Generation stays English. A phrase that is a different valid seed in two
-  languages is rejected with `SeedError::AmbiguousPolyseedLanguage`. This
-  adds `unicode-normalization` as a direct dependency.
-
-### Changed
-
-- `RingPersister` is `Send + Sync` on every target, so `WalletState` is too,
-  including on wasm32. Only the persister's futures stay non-`Send` there.
-- `resolve_seed` and `resolve_seed_bip39` report seed errors with their
-  messages instead of the error's variant name.
-- The unit tests run on wasm32 as well as natively.
-- CryptoNight and Epee come from `cuprate-cryptonight-mirror` and
-  `monero-epee-bin-serde-mirror` on crates.io, which publish the upstream
-  revisions the Git dependencies pinned. No dependency comes from Git.
-
-## 0.0.5 - 2026-11-19
+The first release since 0.0.3, and a rewrite. 0.0.3 was a small command-line
+tool and C library on `monero-serai`. This is a wallet library on
+`monero-oxide` and `monero-wallet` for native and wasm32 targets, and none of
+the 0.0.3 API remains. The entries below cover the most recent work, not
+everything since 0.0.3.
 
 ### Added
 
@@ -41,6 +22,11 @@
   KDF rounds.
 - Added hostile-node, restricted-node, cold-signing, ring-reuse, fee, input
   selection, regtest, stagenet, and statistical comparison harnesses.
+- Polyseeds can be imported in any of the ten Polyseed languages, typed in
+  NFC or NFKD, and are written back in the language they were imported in.
+  Generation stays English. A phrase that is a different valid seed in two
+  languages is rejected with `SeedError::AmbiguousPolyseedLanguage`. This
+  adds `unicode-normalization` as a direct dependency.
 
 ### Changed
 
@@ -70,8 +56,18 @@
   input counts, and mixes signer entropy into transaction seeds.
 - Changed keys-file and signing code to redact and zeroize more secret material,
   use fresh encryption IVs, and require canonical signature scalars.
-- Removed vendored Polyseed support. Sixteen-word seed imports now return an
-  unsupported-Polyseed error.
+- Replaced vendored Polyseed support with the official `polyseed` crate from
+  `monero-oxide/monero-wallet-util`, published as `polyseed-mirror`. Encrypted
+  Polyseeds are rejected on import.
+- CryptoNight and Epee come from `cuprate-cryptonight-mirror` and
+  `monero-epee-bin-serde-mirror` on crates.io, which publish the upstream
+  revisions the Git dependencies pinned. No dependency comes from Git.
+- `RingPersister` is `Send + Sync` on every target, so `WalletState` is too,
+  including on wasm32. Only the persister's futures stay non-`Send` there.
+- `resolve_seed` and `resolve_seed_bip39` report seed errors with their
+  messages instead of the error's variant name.
+- The unit tests run on wasm32 as well as natively.
+- Removed the unused `base58-monero` dependency.
 - Removed pre-RingCT output reporting, balance accounting, and spend-selection
   handling.
 

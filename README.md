@@ -50,12 +50,27 @@ CryptoNight hashing (Cuprate), Epee serialization, and Polyseed
 sources unchanged because the upstream crates.io releases are placeholders
 or lack needed fixes.
 
+## Usage
+
+```sh
+cargo add monero-rust
+```
+
+```rust
+use monero_rust::{derive_address, generate_seed, Network, SeedFormat};
+
+let seed = generate_seed(SeedFormat::Polyseed)?;
+let address = derive_address(&seed, Network::Mainnet, "")?;
+```
+
 ## Requirements
 
 - Rust 1.89.0+, with the `wasm32-unknown-unknown` target
 - `monerod` to run the regtest tests
 
 ## Testing
+
+The tests and scripts are in the repository, not the crates.io package.
 
 ```sh
 scripts/test-fast.sh   # check formatting, compile, and run selected unit tests
@@ -73,3 +88,7 @@ behavior with `wallet2`, and run against a regtest `monerod`.
   prove this concept via the https://github.com/cypherstack/libxmr project.
 - Thank you Luke "kayabaNerve" Parker and Serai and Boog900 and the monero-oxide contributors for `monero-serai` and `monero-oxide`, respectively.
 - Thank you Cake Wallet for your "Exodus style" BIP39 test vectors and implementation.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

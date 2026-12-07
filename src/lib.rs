@@ -1,7 +1,27 @@
-//! Monero Wallet Core Library
+//! A Monero wallet library built on `monero-oxide` and `monero-wallet` that
+//! runs natively and on `wasm32-unknown-unknown`.
 //!
-//! A portable, batteries-included wallet library for Monero.
-//! Works on both native and WASM targets.
+//! - Seeds and keys: [`seed_compat`], [`bip39_conv`], [`derive_keys`],
+//!   [`derive_address`], [`wallet_keys_file`]
+//! - Daemon RPC: [`monero_rpc`]
+//! - Scanning: [`scanner`], [`scan_coordinator`]
+//! - Wallet state: [`wallet_state`], [`wallet_output`], [`ring_db`]
+//! - Sending: [`tx_prepare`], [`tx_builder`], [`fee_estimate`],
+//!   [`coin_selection`]
+//! - Cold signing and wallet2 interop: [`unsigned_tx`], [`epee_compat`],
+//!   [`key_image_import`], [`key_image_signing`], [`ur_codec`]
+//! - Encryption of wallet data: [`encryption`]
+//!
+//! ```
+//! use monero_rust::{derive_address, generate_seed, Network, SeedFormat};
+//!
+//! # fn main() -> Result<(), String> {
+//! let seed = generate_seed(SeedFormat::Polyseed)?;
+//! let address = derive_address(&seed, Network::Mainnet, "")?;
+//! assert!(address.to_string().starts_with('4'));
+//! # Ok(())
+//! # }
+//! ```
 
 // Compatibility wrappers call deprecated fixed-fee entry points internally.
 #![allow(deprecated)]

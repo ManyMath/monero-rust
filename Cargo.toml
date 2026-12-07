@@ -1,7 +1,20 @@
 [package]
 name = "monero-rust"
-version = "0.0.5"
+version = "0.0.4"
 edition = "2021"
+rust-version = "1.89"
+description = "A Monero wallet library built on monero-oxide that runs natively and on wasm32."
+license = "MIT"
+repository = "https://github.com/ManyMath/monero-rust"
+homepage = "https://github.com/ManyMath/monero-rust"
+readme = "README.md"
+keywords = ["monero", "wallet", "cryptocurrency", "wasm"]
+categories = ["cryptography::cryptocurrencies", "wasm"]
+# The tests and their vectors are 19 MB and stay in the repository.
+exclude = [".cargo/", "scripts/", "tests/"]
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 
 [features]
 default = []
@@ -37,7 +50,7 @@ polyseed = { package = "polyseed-mirror", version = "0.1.0", default-features = 
 # its input. Already in the tree through bip39.
 unicode-normalization = { version = "0.1", default-features = false }
 crc = "3"
-lazy_static = "1" 
+lazy_static = "1"
 # The mirror publishes upstream fae7a23f, which has the nested-struct and
 # byte-blob deserialization fixes that crates.io 1.0.1 lacks.
 monero-epee-bin-serde = { package = "monero-epee-bin-serde-mirror", version = "1.0.1" }
