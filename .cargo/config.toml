@@ -8,13 +8,3 @@ RUST_MIN_STACK = "8388608"
 #   cargo install -f wasm-bindgen-cli --version 0.2.126
 [target.wasm32-unknown-unknown]
 runner = "wasm-bindgen-test-runner"
-
-# The mirror crates are not on crates.io yet. Delete everything below once
-# they are. Cargo's built-in Git client cannot authenticate to this host.
-[net]
-git-fetch-with-cli = true
-
-[patch.crates-io]
-cuprate-cryptonight-mirror = { git = "ssh://git@git.manymath.com:2222/sneurlax/cuprate-cryptonight-mirror.git", rev = "a98aa3990f6da318df876503b834fd7ed5febdac" }
-polyseed-mirror = { git = "ssh://git@git.manymath.com:2222/sneurlax/polyseed-mirror.git", rev = "2672ae7f01b1cb6aa440734ff8f34a02d2085214" }
-monero-epee-bin-serde-mirror = { git = "ssh://git@git.manymath.com:2222/sneurlax/monero-epee-bin-serde-mirror.git", rev = "68e30337bb8bd3e9043bc8f438407d9e46ba1dba" }

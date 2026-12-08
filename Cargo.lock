@@ -463,7 +463,8 @@ dependencies = [
 [[package]]
 name = "cuprate-cryptonight-mirror"
 version = "0.1.0"
-source = "git+ssh://git@git.manymath.com:2222/sneurlax/cuprate-cryptonight-mirror.git?rev=a98aa3990f6da318df876503b834fd7ed5febdac#a98aa3990f6da318df876503b834fd7ed5febdac"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bcd620a22648db561aa8ac779de9e2aacf95efbe26fb47cce29c88ecf80c1683"
 dependencies = [
  "digest",
  "groestl",
@@ -1434,7 +1435,8 @@ dependencies = [
 [[package]]
 name = "monero-epee-bin-serde-mirror"
 version = "1.0.1"
-source = "git+ssh://git@git.manymath.com:2222/sneurlax/monero-epee-bin-serde-mirror.git?rev=68e30337bb8bd3e9043bc8f438407d9e46ba1dba#68e30337bb8bd3e9043bc8f438407d9e46ba1dba"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ef89877ce5ff7e2a3729d8991276a55ca781b83282a43377f06d472a0982a5"
 dependencies = [
  "byteorder",
  "serde",
@@ -1818,7 +1820,8 @@ dependencies = [
 [[package]]
 name = "polyseed-mirror"
 version = "0.1.0"
-source = "git+ssh://git@git.manymath.com:2222/sneurlax/polyseed-mirror.git?rev=2672ae7f01b1cb6aa440734ff8f34a02d2085214#2672ae7f01b1cb6aa440734ff8f34a02d2085214"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a250c5a8ff9b7dd09fda57ab70bec0abbe073bf52be3c7e5b0f89cb0213320a"
 dependencies = [
  "pbkdf2",
  "rand_core",
