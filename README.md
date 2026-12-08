@@ -70,8 +70,6 @@ let address = derive_address(&seed, Network::Mainnet, "")?;
 
 ## Testing
 
-The tests and scripts are in the repository, not the crates.io package.
-
 ```sh
 scripts/test-fast.sh   # check formatting, compile, and run selected unit tests
 scripts/test-all.sh    # run the full suite; use --no-regtest to skip regtest

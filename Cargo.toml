@@ -10,8 +10,20 @@ homepage = "https://github.com/ManyMath/monero-rust"
 readme = "README.md"
 keywords = ["monero", "wallet", "cryptocurrency", "wasm"]
 categories = ["cryptography::cryptocurrencies", "wasm"]
-# The tests and their vectors are 19 MB and stay in the repository.
-exclude = [".cargo/", "scripts/", "tests/"]
+# The tests and their vectors are 19 MB and stay in the repository, apart from
+# the four vectors the unit tests read.
+include = [
+    "/src/",
+    "/benches/",
+    "/examples/",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/tests/vectors/honked_bagpipe_rpc.json",
+    "/tests/vectors/cold_signing_regtest_v0_18_5_0/outputs",
+    "/tests/vectors/cold_signing_regtest_v0_18_5_0/signed_monero_tx",
+    "/tests/vectors/cold_signing_regtest_v0_18_5_0/unsigned_monero_tx",
+]
 
 [package.metadata.docs.rs]
 targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
