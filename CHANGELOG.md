@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.4 - Unreleased
+## 0.0.4 - 2026-12-08
 
 The first release since 0.0.3, and a rewrite. 0.0.3 was a small command-line
 tool and C library on `monero-serai`. This is a wallet library on
